@@ -1,6 +1,6 @@
 {
   "name": "ghb",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.24.0",
   "private": true,
   "license": "GPL-3.0-or-later",
   "devDependencies": {
