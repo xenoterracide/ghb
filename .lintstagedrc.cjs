@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2023-2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2023-2026 Caleb Cushing
 //
 // SPDX-License-Identifier: MIT
 
@@ -6,7 +6,7 @@ const shfmt = "shfmt --write";
 const prettier = "prettier --cache --ignore-unknown --write";
 const reuse = "uv run --frozen --group dev reuse annotate";
 const copyright = "--copyright 'Caleb Cushing' --merge-copyrights";
-const symbol = "--copyright-prefix spdx-string-symbol";
+const prefix = "--copyright-prefix spdx";
 
 const licenseCode = "--license 'GPL-3.0-or-later'";
 const licenseConfiguration = "--license 'CC0-1.0' --fallback-dot-license";
@@ -47,29 +47,26 @@ module.exports = {
   // package.json can contain logic via the scripts segment
   "package.json": run(prettier),
   "{.config/git/hooks/**,**/*.*sh,.envrc}": run([
-    `${reuse} ${copyright} ${symbol} ${licenseScripts} --style python`,
+    `${reuse} ${copyright} ${prefix} ${licenseScripts} --style python`,
     shfmt,
   ]),
-  "*.{md,adoc}": run([`${reuse} ${copyright} ${symbol} ${licenseDocumentation}`, prettier]),
+  "*.{md,adoc}": run([`${reuse} ${copyright} ${prefix} ${licenseDocumentation}`, prettier]),
   "*.{xml,yaml,properties,toml,json5,jsonc}": run([
-    `${reuse} ${copyright} ${licenseConfiguration} ${symbol}`,
+    `${reuse} ${copyright} ${licenseConfiguration} ${prefix}`,
     prettier,
   ]),
   // yml is different from yaml extension as the only known yaml required file is for git-conventional-commits, but yml
   // contains files like GitHub workflows which can have significant logic
-  "*.{js,cjs,mjs,yml}": run([`${reuse} ${copyright} ${symbol} ${licenseScripts}`, prettier]),
+  "*.{js,cjs,mjs,yml}": run([`${reuse} ${copyright} ${prefix} ${licenseScripts}`, prettier]),
   // reuse 6.3.0 does not recognise .cts, so annotate --fallback-dot-license
   // would write a sidecar the inline header already covers; prettier only
   "*.cts": run(prettier),
   ".{*ignore,editorconfig,gitattributes,mailmap}": run([
-    `${reuse} ${copyright} ${symbol} ${licenseConfiguration}`,
+    `${reuse} ${copyright} ${prefix} ${licenseConfiguration}`,
     prettier,
   ]),
-  // JetBrains obnoxiously assume that properties files aren't utf8 by default, and so to avoid rendering issues we
-  // avoid adding the Unicode copyright symbol
-  "*.properties": run([`${reuse} ${copyright} ${licenseConfiguration}`, prettier]),
   // TypeScript code
-  "*.ts": run([`${reuse} ${copyright} ${symbol} ${licenseCode}`, prettier]),
+  "*.ts": run([`${reuse} ${copyright} ${prefix} ${licenseCode}`, prettier]),
   // Java code
-  "*.java": run([`${reuse} ${copyright} ${symbol} ${licenseCode}`, prettier]),
+  "*.java": run([`${reuse} ${copyright} ${prefix} ${licenseCode}`, prettier]),
 };
