@@ -1,10 +1,6 @@
 {
   "name": "ghb",
-<<<<<<< before updating
   "packageManager": "pnpm@12.28.0",
-=======
-  "packageManager": "pnpm@12.25.1",
->>>>>>> after updating
   "private": true,
   "license": "GPL-3.0-or-later",
   "devDependencies": {
