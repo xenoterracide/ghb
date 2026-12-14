@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2020-2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2020-2026 Caleb Cushing
 //
 // SPDX-License-Identifier: MIT
 

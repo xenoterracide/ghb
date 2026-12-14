@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright © 2024-2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2024-2026 Caleb Cushing
 //
 // SPDX-License-Identifier: CC0-1.0
 
@@ -49,32 +49,68 @@
       // Copyright end-years ride the release tag: the calver major is the
       // year, so tagging v27.x turns every -2026 into -2027. The
       // two-digit capture keeps the comparison aligned with the year
-      // extracted from the tag.
+      // extracted from the tag. Matching the years and holder, not the
+      // tag, covers comment headers, REUSE.toml annotations, and the
+      // README prose notice with one manager.
       customType: "regex",
       managerFilePatterns: [
-        "/(\\.(cjs|cts|ts|java|xml|json5|jsonc|toml|ya?ml|md)|\\.editorconfig|\\.envrc|\\.gitignore|\\.gitattributes|\\.prettierignore|\\.config/git/hooks/[^/]+)(\\.jinja)?$/",
+        "/(\\.(cjs|cts|ts|java|xml|properties|json5|jsonc|toml|ya?ml|md)|\\.editorconfig|\\.envrc|\\.gitignore|\\.gitattributes|\\.prettierignore|\\.config/git/hooks/[^/]+)(\\.jinja)?$/",
       ],
-      matchStrings: ["Copyright © (?<from>20\\d{2})-20(?<currentValue>\\d{2}) "],
+      matchStrings: ["(?<from>20\\d{2})-20(?<currentValue>\\d{2}) Caleb Cushing"],
       depNameTemplate: "copyright-year",
       packageNameTemplate: "xenoterracide/base-template",
       datasourceTemplate: "github-tags",
       extractVersionTemplate: "^v(?<version>\\d{2})",
-      autoReplaceStringTemplate: "Copyright © {{{from}}}-20{{{newVersion}}} ",
+      autoReplaceStringTemplate: "{{{from}}}-20{{{newVersion}}} Caleb Cushing",
+    },
+    {
+      // reuse prints a short year set as "2025, 2026". Append the new year
+      // instead of rewriting the span: merging years the file does not
+      // claim would be a lie.
+      customType: "regex",
+      managerFilePatterns: [
+        "/(\\.(cjs|cts|ts|java|xml|properties|json5|jsonc|toml|ya?ml|md)|\\.editorconfig|\\.envrc|\\.gitignore|\\.gitattributes|\\.prettierignore|\\.config/git/hooks/[^/]+)(\\.jinja)?$/",
+      ],
+      matchStrings: [", 20(?<currentValue>\\d{2}) Caleb Cushing"],
+      depNameTemplate: "copyright-year",
+      packageNameTemplate: "xenoterracide/base-template",
+      datasourceTemplate: "github-tags",
+      extractVersionTemplate: "^v(?<version>\\d{2})",
+      autoReplaceStringTemplate: ", 20{{{currentValue}}}, 20{{{newVersion}}} Caleb Cushing",
     },
     {
       // single-year headers become ranges at the first bump; combination
       // merges the start year with the comparable two-digit end
       customType: "regex",
       managerFilePatterns: [
-        "/(\\.(cjs|cts|ts|java|xml|json5|jsonc|toml|ya?ml|md)|\\.editorconfig|\\.envrc|\\.gitignore|\\.gitattributes|\\.prettierignore|\\.config/git/hooks/[^/]+)(\\.jinja)?$/",
+        "/(\\.(cjs|cts|ts|java|xml|properties|json5|jsonc|toml|ya?ml|md)|\\.editorconfig|\\.envrc|\\.gitignore|\\.gitattributes|\\.prettierignore|\\.config/git/hooks/[^/]+)(\\.jinja)?$/",
       ],
-      matchStrings: ["Copyright © (?<from>20\\d{2}) ", "Copyright © 20(?<currentValue>\\d{2}) "],
+      matchStrings: [
+        "SPDX-FileCopyrightText: (?<from>20\\d{2}) Caleb Cushing",
+        "SPDX-FileCopyrightText: 20(?<currentValue>\\d{2}) Caleb Cushing",
+      ],
       matchStringsStrategy: "combination",
       depNameTemplate: "copyright-year",
       packageNameTemplate: "xenoterracide/base-template",
       datasourceTemplate: "github-tags",
       extractVersionTemplate: "^v(?<version>\\d{2})",
-      autoReplaceStringTemplate: "Copyright © {{{from}}}-20{{{newVersion}}} ",
+      autoReplaceStringTemplate: "SPDX-FileCopyrightText: {{{from}}}-20{{{newVersion}}} Caleb Cushing",
+    },
+    {
+      // REUSE.toml annotations cannot use the comment form, so the tag
+      // ends in = " instead of :
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)REUSE\\.toml(\\.jinja)?$/"],
+      matchStrings: [
+        'SPDX-FileCopyrightText = "(?<from>20\\d{2}) Caleb Cushing',
+        'SPDX-FileCopyrightText = "20(?<currentValue>\\d{2}) Caleb Cushing',
+      ],
+      matchStringsStrategy: "combination",
+      depNameTemplate: "copyright-year",
+      packageNameTemplate: "xenoterracide/base-template",
+      datasourceTemplate: "github-tags",
+      extractVersionTemplate: "^v(?<version>\\d{2})",
+      autoReplaceStringTemplate: 'SPDX-FileCopyrightText = "{{{from}}}-20{{{newVersion}}} Caleb Cushing',
     },
   ],
   packageRules: [
