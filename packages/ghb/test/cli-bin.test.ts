@@ -1,9 +1,9 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { findSigningSubkey, parseColonKeys } from "@xenoterracide/ghb-signing";
@@ -159,6 +159,66 @@ describe("the installed bin pr verify", () => {
 
     expect(output).toContain("not a git repository");
     expect(output).not.toContain("Unknown Syntax Error");
+  });
+});
+
+// a true merge needs a commit on both sides: main moves after the feature
+// branch, so merging origin/main into feature creates a merge commit and
+// fires post-merge
+function setupSyncRepo(origin: string, work: string): void {
+  const bare = join(origin, "origin.git");
+  run("git", ["init", "--bare", "-b", "main", bare], origin);
+  run("git", ["clone", bare, work], origin);
+  run("git", ["config", "user.email", "test@example.invalid"], work);
+  run("git", ["config", "user.name", "test"], work);
+  run("git", ["commit", "--quiet", "--allow-empty", "-m", "one"], work);
+  run("git", ["push", "--quiet", "-u", "origin", "main"], work);
+  run("git", ["checkout", "--quiet", "-b", "feature"], work);
+  run("git", ["commit", "--quiet", "--allow-empty", "-m", "two"], work);
+  run("git", ["push", "--quiet", "-u", "origin", "feature"], work);
+  run("git", ["checkout", "--quiet", "main"], work);
+  run("git", ["commit", "--quiet", "--allow-empty", "-m", "three"], work);
+  run("git", ["push", "--quiet"], work);
+  run("git", ["remote", "set-head", "origin", "-a"], work);
+  run("git", ["checkout", "--quiet", "feature"], work);
+}
+
+// git runs post-merge after the merge lands; the hook's exit 1 cannot fail
+// the merge, so its stderr is the only signal a heal ever ran
+function failingPostMergeHook(work: string): void {
+  const hook = join(work, ".git", "hooks", "post-merge");
+  writeFileSync(hook, '#!/bin/sh\necho "post-merge hook ran" >&2\nexit 1\n');
+  chmodSync(hook, 0o755);
+}
+
+// the whole scenario in one place: build the repo, install the failing
+// hook, run the packed bin, clean up, return the captured run
+function runPrSyncWithFailingHook(): SpawnSyncReturns<string> {
+  const origin = mkdtempSync(join(tmpdir(), "ghb-sync-origin-"));
+  const work = mkdtempSync(join(tmpdir(), "ghb-sync-work-"));
+
+  try {
+    setupSyncRepo(origin, work);
+    failingPostMergeHook(work);
+
+    return spawnSync(bin, ["pr", "sync"], {
+      cwd: work,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } finally {
+    rmSync(origin, { recursive: true, force: true });
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
+describe("the installed bin pr sync", () => {
+  it("prints post-merge hook stderr even when the hook fails", () => {
+    const outcome = runPrSyncWithFailingHook();
+
+    expect(outcome.status).toBe(0);
+    expect(outcome.stderr).toContain("post-merge hook ran");
+    expect(outcome.stdout).toContain("merged 1 commits");
   });
 });
 

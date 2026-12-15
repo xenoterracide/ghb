@@ -1,8 +1,8 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Runner contract: argv arrays, quiet on success, loud on failure
+// Runner contract: argv arrays, quiet on success unless the child writes stderr, loud on failure
 export { execRunner, type Runner } from "./exec.js";
 
 // Commands
