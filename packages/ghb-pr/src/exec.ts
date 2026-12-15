@@ -1,26 +1,53 @@
-// SPDX-FileCopyrightText: Copyright © 2026 Caleb Cushing
+// SPDX-FileCopyrightText: 2026 Caleb Cushing
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { execFileSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 
 export type Runner = (cmd: "git" | "gh", args: string[]) => string;
 
+interface CommandFailure extends Error {
+  stderr: string;
+  stdout: string;
+}
+
+// the thrown failure carries the child's captured output; the runner
+// prints the first non-empty piece once, before throwing
+const commandFailure = (cmd: string, args: string[], result: SpawnSyncReturns<string>): CommandFailure => {
+  const failure = Object.assign(new Error(`Command failed: ${cmd} ${args.join(" ")}`), {
+    stderr: result.stderr,
+    stdout: result.stdout,
+  });
+  const output = [failure.stderr, failure.stdout, failure.message].find((s) => s.length > 0);
+  console.error(output ?? failure.message);
+  return failure;
+};
+
+// spawnSync, not execFileSync: execFileSync discarded captured stderr on
+// success, so a hook that printed and exited 0 (the post-merge heal)
+// vanished; spawnSync hands it back and the runner prints it once
 export const execRunner: Runner = (cmd, args) => {
-  try {
-    return execFileSync(cmd, args, {
-      encoding: "utf8",
-      env: { ...process.env, NO_COLOR: "1" },
-      // stderr piped, not inherited: the child's error prints once, below,
-      // instead of twice (inherited plus this console.error)
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-  } catch (e) {
-    const err = e as { stderr?: string; stdout?: string; message?: string };
-    const output =
-      [err.stderr, err.stdout, err.message].find((s): s is string => typeof s === "string" && s.length > 0) ??
-      String(e);
-    console.error(output);
-    throw e;
+  const result = spawnSync(cmd, args, {
+    encoding: "utf8",
+    env: { ...process.env, NO_COLOR: "1" },
+    // stderr piped, not inherited: the runner owns the single print —
+    // the child's failure above, or its hook output right here —
+    // instead of a live copy plus a second console.error
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+
+  if (result.error !== undefined) {
+    console.error(result.error.message);
+    throw result.error;
   }
+
+  if (result.status !== 0) {
+    throw commandFailure(cmd, args, result);
+  }
+
+  if (result.stderr !== "") {
+    console.error(result.stderr);
+  }
+
+  return result.stdout;
 };

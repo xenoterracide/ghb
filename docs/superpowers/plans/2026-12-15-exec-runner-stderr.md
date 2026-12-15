@@ -49,7 +49,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 - Produces: thrown failure `Error & { stderr: string; stdout: string; message: string }`, message `Command failed: ${cmd} ${args.join(" ")}`.
 - Consumes: every `pr sync` and `pr verify` call site uses `Runner` unchanged.
 
-- [ ] **Step 1: Write the failing unit tests**
+- [x] **Step 1: Write the failing unit tests**
 
 `packages/ghb-pr/test/exec-stderr.test.ts` (new). Mock `node:child_process` with `spawnSync: vi.fn()`; spy `console.error`.
 
@@ -104,12 +104,12 @@ it("fails loudly when the child dies to a signal", () => {
 });
 ```
 
-- [ ] **Step 2: Run the unit tests to verify they fail**
+- [x] **Step 2: Run the unit tests to verify they fail**
 
 Run: `pnpm exec vitest run --project ghb-pr test/exec-stderr.test.ts test/exec-errors.test.ts`
 Expected: FAIL. `exec-stderr` cannot import a `spawnSync` the module never calls; the rewritten `exec-errors` cases fail against the old throw-based catch.
 
-- [ ] **Step 3: Write the failing end-to-end test**
+- [x] **Step 3: Write the failing end-to-end test**
 
 `packages/ghb/test/cli-bin.test.ts`, new describe `the installed bin pr sync`. One test: `prints post-merge hook stderr even when the hook fails`.
 
@@ -121,28 +121,28 @@ Expected: FAIL. `exec-stderr` cannot import a `spawnSync` the module never calls
 
 The hook's `exit 1` never reaches the runner — git keeps the merge at exit 0 (spec Evidence) — so this one test covers both acceptance cases: hook stderr on success, and a failing hook's message. Cross-stream ordering is structural: the print happens inside the runner call; `merged 1 commits` prints after it returns.
 
-- [ ] **Step 4: Run the end-to-end test to verify it fails**
+- [x] **Step 4: Run the end-to-end test to verify it fails**
 
 Run: `pnpm exec vitest run --project ghb test/cli-bin.test.ts`
 Expected: FAIL — the hook line is absent from captured stderr. Exit stays 0 and `merged 1 commits` still prints.
 
-- [ ] **Step 5: Implement the runner rewrite**
+- [x] **Step 5: Implement the runner rewrite**
 
 `packages/ghb-pr/src/exec.ts`: `execFileSync` → `spawnSync`, same options (`encoding: "utf8"`, `env` with `NO_COLOR: "1"`, `stdio: ["ignore","pipe","pipe"]`). Body: `result.error` → print its message, throw it; `status !== 0` → build the failure `Error` from the Interfaces block, print the first non-empty of `[stderr, stdout, message]`, throw it; success → print non-empty stderr, return `stdout`. Rewrite the piped-stderr comment: capture now feeds the success print too.
 
 `packages/ghb-pr/src/index.ts:5`: the contract comment reads `quiet on success` — extend it with `unless the child writes stderr`.
 
-- [ ] **Step 6: Run the unit tests to verify they pass**
+- [x] **Step 6: Run the unit tests to verify they pass**
 
 Run: `pnpm exec vitest run --project ghb-pr`
 Expected: PASS — 9 test files.
 
-- [ ] **Step 7: Run the end-to-end test to verify it passes**
+- [x] **Step 7: Run the end-to-end test to verify it passes**
 
 Run: `pnpm exec vitest run --project ghb test/cli-bin.test.ts`
 Expected: PASS — the hook line lands in captured stderr next to `merged 1 commits`.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 Tick this task's checkboxes in this plan file first — the committed plan is the completion record.
 
