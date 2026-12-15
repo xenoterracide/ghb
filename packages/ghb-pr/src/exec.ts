@@ -23,6 +23,17 @@ const commandFailure = (cmd: string, args: string[], result: SpawnSyncReturns<st
   return failure;
 };
 
+// Node sets result.error for more than ENOENT: ENOBUFS (a child over
+// maxBuffer) arrives with captured, truncated output, and the old
+// execFileSync path preserved it; print the same fallback chain and
+// attach the fields so a spawn failure keeps what the child wrote
+const spawnFailure = (error: Error, result: SpawnSyncReturns<string>): CommandFailure => {
+  const failure = Object.assign(error, { stderr: result.stderr, stdout: result.stdout });
+  const output = [failure.stderr, failure.stdout, failure.message].find((s) => s.length > 0);
+  console.error(output ?? failure.message);
+  return failure;
+};
+
 // spawnSync, not execFileSync: execFileSync discarded captured stderr on
 // success, so a hook that printed and exited 0 (the post-merge heal)
 // vanished; spawnSync hands it back and the runner prints it once
@@ -37,8 +48,7 @@ export const execRunner: Runner = (cmd, args) => {
   });
 
   if (result.error !== undefined) {
-    console.error(result.error.message);
-    throw result.error;
+    throw spawnFailure(result.error, result);
   }
 
   if (result.status !== 0) {

@@ -86,3 +86,20 @@ describe("execRunner spawn failures", () => {
     expect(printed.join(" ")).toContain("Command failed: git status");
   });
 });
+
+describe("execRunner spawn output", () => {
+  it("prints and preserves captured output when result.error carries it", () => {
+    const failure = new Error("only a message");
+    const { thrown, printed } = thrownAndPrinted({
+      status: null,
+      stdout: "child stdout",
+      stderr: "child stderr",
+      error: failure,
+    });
+
+    expect(thrown).toBe(failure);
+    expect(printed).toEqual(["child stderr"]);
+    expect((failure as { stderr?: string }).stderr).toBe("child stderr");
+    expect((failure as { stdout?: string }).stdout).toBe("child stdout");
+  });
+});
