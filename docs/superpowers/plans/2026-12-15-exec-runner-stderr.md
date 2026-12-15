@@ -23,7 +23,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 - Shell safety: argv arrays, never shell strings.
 - Targeted tests only; hooks and CI own the full suites.
 - `stdio` stays `["ignore","pipe","pipe"]`. Stdout parsing stays.
-- Mock return values need a cast to `SpawnSyncResults<string>`; the real object carries `pid`, `output`, and `signal` the mocks omit.
+- Mock return values annotate `SpawnSyncReturns<string>` without a cast — `no-unnecessary-type-assertion` rejects the cast once the helper carries the return annotation; the mocks fill `pid`, `output`, and `signal` the real object carries.
 
 ## Review Focus
 
@@ -72,7 +72,7 @@ it("stays quiet when the child writes no stderr", () => {
 });
 ```
 
-`result()` builds the `SpawnSyncResults<string>` cast named in Global Constraints.
+`result()` builds the `SpawnSyncReturns<string>` annotation named in Global Constraints.
 
 `packages/ghb-pr/test/exec-errors.test.ts` (rewrite). Swap the `execFileSync` mock for `spawnSync`. Keep the `printedError()` helper shape: run, collect `console.error` calls, assert.
 
