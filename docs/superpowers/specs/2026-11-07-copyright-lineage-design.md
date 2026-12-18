@@ -37,8 +37,9 @@ birth commits inspected to separate authorship from import.
 
 Hosting eras: Bitbucket 2010 → 2019 (five gradle repos migrated in one
 day), GitHub parallel from 2013, the tooling bundle assembling in
-iw-pm-backend July 2021 (husky running `spotlessApply && pretty-quick`
-`--staged`), GitLab 2024 → 2026-02 (java-commons, spring-app-commons), and
+iw-pm-backend July 2021 (husky running
+`spotlessApply && pretty-quick --staged`), GitLab 2024 → 2026-02
+(java-commons, spring-app-commons), and
 the 2026-02-04 GitHub re-rooting from one orphan seed commit. Nothing
 before git exists to find; the holder confirmed this is as accurate as it
 gets.
