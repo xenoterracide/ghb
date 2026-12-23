@@ -50,11 +50,14 @@ and rules drift; these do not.
 | Vitest and coverage configuration               | [`vitest.config.ts`](./vitest.config.ts)                                                                                       |
 | Template and answers                            | [xenoterracide/base-template](https://github.com/xenoterracide/base-template), [`.copier-answers.yml`](./.copier-answers.yml)  |
 | Renovate configuration                          | [`.github/renovate.json5`](./.github/renovate.json5)                                                                           |
+| Agent project config                            | [`.config/agent/project.yaml`](./.config/agent/project.yaml) — tracker facts for agent workflows                               |
+| Design decisions                                | [`docs/superpowers/specs/`](./docs/superpowers/specs/)                                                                         |
 
 Template updates land with `uvx copier update --trust`; conflicts appear as
-`.rej` files or inline markers. Hooks heal the toolchain: `.envrc`, `contribute`, and
-the post hooks call `.config/git/hooks/heal.sh`. A failed heal never breaks a
-checkout.
+`.rej` files or inline markers. Read
+`docs/superpowers/specs/2026-11-05-update-contract-design.md` before resolving
+them. Hooks heal the toolchain: `.envrc`, `contribute`, and the post hooks call
+`.config/git/hooks/heal.sh`. A failed heal never breaks a checkout.
 
 ## Conventions
 
