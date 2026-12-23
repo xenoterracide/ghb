@@ -1,6 +1,10 @@
 {
   "name": "ghb",
+<<<<<<< before updating
   "packageManager": "pnpm@12.30.1",
+=======
+  "packageManager": "pnpm@12.29.0",
+>>>>>>> after updating
   "private": true,
   "license": "GPL-3.0-or-later",
   "devDependencies": {
@@ -29,7 +33,7 @@
     "contribute": "sh .config/git/hooks/heal.sh",
     "ghb": "pnpm --filter @xenoterracide/ghb run ghb",
     "lint:prettier": "prettier --ignore-unknown --cache --check '**'",
-    "lint:reuse": "pnpm reuse lint",
+    "lint:reuse": "pnpm reuse lint --quiet",
     "lint:shellcheck": "git ls-files -z -- '*.sh' '.envrc' ':(glob)**/git/hooks/*' | xargs -0 shellcheck",
     "lint:eslint": "eslint .",
     "lint": "pnpm lint:eslint && pnpm lint:prettier && pnpm lint:shellcheck && pnpm lint:reuse",
