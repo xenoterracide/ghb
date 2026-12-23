@@ -55,7 +55,11 @@ export const execRunner: Runner = (cmd, args) => {
     throw commandFailure(cmd, args, result);
   }
 
-  if (result.stderr !== "") {
+  // the success print is for hook output, and only git children run
+  // hooks; gh's success stderr carries hints instead — gh 2.107 puts its
+  // gh event listen ad on every pr view — so it is dropped, and the
+  // failure paths above keep real gh errors printing
+  if (cmd === "git" && result.stderr !== "") {
     console.error(result.stderr);
   }
 
