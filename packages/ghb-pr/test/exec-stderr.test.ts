@@ -46,4 +46,12 @@ describe("execRunner captured stderr", () => {
     expect(execRunner("git", ["status"])).toBe("out");
     expect(error).not.toHaveBeenCalled();
   });
+
+  it("stays quiet when a gh child writes stderr on success", () => {
+    vi.mocked(spawnSync).mockReturnValue(result({ status: 0, stdout: "{}\n", stderr: "hint: use gh event listen\n" }));
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    expect(execRunner("gh", ["pr", "view", "--json", "state"])).toBe("{}\n");
+    expect(error).not.toHaveBeenCalled();
+  });
 });
