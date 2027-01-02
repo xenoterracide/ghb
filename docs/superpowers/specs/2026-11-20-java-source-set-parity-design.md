@@ -60,12 +60,17 @@ it here, spelled `test-whitebox`, and reuses `.config/checkstyle/test.xml`.
 The parent POM carries no `build-helper-maven-plugin`. `testIntegration`
 uses the compiler plugin's `compileSourceRoots`.
 
+## Revision, 2026-12-31
+
+NullAway now checks test compilations too. See
+`2026-12-31-nullaway-test-checking-design.md`.
+
 ## Non-goals
 
 - Generating configs for arbitrary source roots. Consumers add those on
   demand.
-- Changing NullAway scope. It runs with main compilation; added test roots
-  compile with the existing `default-testCompile` arguments.
+- Changing NullAway scope beyond the test compilations in
+  `2026-12-31-nullaway-test-checking-design.md`.
 - Migrating `java-commons` itself. This change only makes its next update
   carry the wiring.
 

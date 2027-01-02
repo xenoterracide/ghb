@@ -27,9 +27,14 @@
     "build": "pnpm -r run build",
     "check": "pnpm lint:eslint && pnpm lint:prettier && pnpm lint:shellcheck && pnpm typecheck && pnpm test",
     "contribute": "sh .config/git/hooks/heal.sh",
+<<<<<<< before updating
     "ghb": "pnpm --filter @xenoterracide/ghb run ghb",
     "lint:prettier": "prettier --ignore-unknown --cache --check '**'",
     "lint:reuse": "pnpm reuse lint --quiet",
+=======
+    "lint:prettier": "prettier --ignore-unknown --cache --check --log-level warn '**'",
+    "lint:reuse": "pnpm reuse lint --quiet || pnpm reuse lint --lines",
+>>>>>>> after updating
     "lint:shellcheck": "git ls-files -z -- '*.sh' '.envrc' ':(glob)**/git/hooks/*' | xargs -0 shellcheck",
     "lint:eslint": "eslint .",
     "lint": "pnpm lint:eslint && pnpm lint:prettier && pnpm lint:shellcheck && pnpm lint:reuse",

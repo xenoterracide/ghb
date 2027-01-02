@@ -122,6 +122,9 @@ reuse, and the license job owns reuse in CI.
 
 - Dumb hook over tool-direct: single source of variant truth, no
   runtime detection to write or test, per-project extension point.
+- pnpm's script echoes are noise on every push. `pnpm-workspace.yaml`
+  sets `reporter: silent`; workspace config reaches the nested `pnpm`
+  calls in `lint`, while the hook keeps its single command.
 - tsc stays CI's, per the running-commands model: pre-push keeps the
   fast checks; the round trip buys type safety.
 - Reuse into lint: pre-commit annotates and downloads, but a missed
