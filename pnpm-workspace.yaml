@@ -12,3 +12,5 @@ allowBuilds:
 # minimumReleaseAgeExclude bypass to this file
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
+# script echoes are noise; tool diagnostics still print
+reporter: silent
